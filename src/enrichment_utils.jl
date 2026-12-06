@@ -525,6 +525,7 @@ column used as the independent variable.
 - `return_figs::Bool`: If `true`, return plot objects instead of displaying
 - `save_plots::Bool`: If `true`, save plots to disk
 - `target_var_col`: Column index or name in `paralog_df` containing the grouping variable
+- `n_bins::Int=10`: Number of quantile bins of the grouping variable (fewer if ties make that many impossible)
 - `plot_save_dir::String`: Directory to save plots to
 """
 function plot_enrich_region(
@@ -538,11 +539,12 @@ function plot_enrich_region(
     return_figs::Bool=false,
     save_plots::Bool=false,
     target_var_col=3,
+    n_bins::Int=10,
     plot_save_dir::String=".") where {T <: Union{Tuple, Vector{Int}}, G <: Gene}
 
     fig_vec = [GenericTrace[], Layout[]]
     for (i, sample_inds) in enumerate(sample_groups) 
-        n_quantiles = 10
+        n_quantiles = n_bins
         sample_name = gene_list[1].samples[sample_inds[1]]
         gene_ds_quantile_labels = String[]
         gene_ds_quantiles = Int[]
@@ -662,11 +664,12 @@ function plot_enrich_percent(
     return_figs::Bool=false,
     save_plots::Bool=false,
     target_var_col::Int=3,
+    n_bins::Int=10,
     plot_save_dir::String="."
     ) where {T <: Union{Tuple, Vector{Int}}, G <: Gene}
     fig_vec = [GenericTrace[], Layout[]]
     for (i, sample_inds) in enumerate(sample_groups) 
-        n_quantiles = 10
+        n_quantiles = n_bins
         sample_name = gene_list[1].samples[sample_inds[1]]
         gene_ds_quantile_labels = String[]
         gene_ds_quantiles = Int[]
@@ -1036,13 +1039,14 @@ function plot_bar(paralog_df::DataFrame,
                   save_plots::Bool=false,
                   box_plots::Bool=true,
                   ind_var_col=3,
+                  n_bins::Int=10,
                   plot_save_dir::String=".") where {T <: Union{Tuple, Vector{Int}}, G <: Gene}
     @assert length(region_list) == length(global_means) == length(sample_ind_groups) "length of 'region_list', 'global_means', and 'sample_ind_groups' must be equal."
     fig_vec = return_figs ? [GenericTrace[], Layout[]] : nothing
     p_values = []
     means_vecs = Vector{Vector{Vector{Float64}}}() # DEBUG REMOVE
     for (r, sample_inds) in enumerate(sample_ind_groups)
-        n_quantiles = 10
+        n_quantiles = n_bins
         sample_name = gene_list[1].samples[sample_inds[1]]
         gene_ds_quantile_labels = String[]
         gene_ds_quantiles = Int[]
@@ -1182,6 +1186,7 @@ z-score normalised.
 - `horizontal::Bool`: If `true`, create horizontal bar plots
 - `save_plots::Bool`: If `true`, save plots to disk
 - `box_plots::Bool`: If `true`, create box plots instead of bar plots
+- `n_bins::Int=10`: Number of quantile bins of the grouping variable (fewer if ties make that many impossible)
 - `plot_save_dir::String`: Directory to save plots to
 """
 function plot_bar_expr(expr_df::DataFrame, 
